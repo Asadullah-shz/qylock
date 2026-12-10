@@ -291,8 +291,10 @@ int main(int argc, char **argv) {
     parser.addHelpOption();
     QCommandLineOption validate(QStringLiteral("validate-all"), "Compile all theme QML files.", "themes-directory");
     QCommandLineOption smoke(QStringLiteral("smoke-all"), "Instantiate all theme QML scenes in read-only mode.", "themes-directory");
+    QCommandLineOption smokeOne(QStringLiteral("smoke-one"), "Instantiate one theme in read-only mode.", "theme-directory");
     parser.addOption(validate);
     parser.addOption(smoke);
+    parser.addOption(smokeOne);
     parser.addPositionalArgument("theme-directory", "Directory containing the selected theme's Main.qml.");
     parser.process(app);
 
@@ -302,6 +304,10 @@ int main(int argc, char **argv) {
         return validateThemes(engine, parser.value(validate));
     if (parser.isSet(smoke))
         return smokeAllThemes(parser.value(smoke));
+    if (parser.isSet(smokeOne)) {
+        PreviewWindow preview(parser.value(smokeOne), true);
+        return preview.waitForReady() ? 0 : 3;
+    }
 
     const auto args = parser.positionalArguments();
     if (args.isEmpty() || !QFileInfo::exists(args.first() + "/Main.qml")) {
