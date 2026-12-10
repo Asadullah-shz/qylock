@@ -36,10 +36,11 @@ public:
     explicit PreviewListModel(bool sessions, QObject *parent = nullptr)
         : QAbstractListModel(parent), m_sessions(sessions) {}
 
-    Q_INVOKABLE int rowCount(const QModelIndex &parent = QModelIndex()) const override {
+    int rowCount(const QModelIndex &parent = QModelIndex()) const override {
         Q_UNUSED(parent);
         return 1;
     }
+    Q_INVOKABLE int rowCount() const { return 1; }
     int count() const { return 1; }
     Q_INVOKABLE int index(int row, int column = 0) const {
         Q_UNUSED(column);
