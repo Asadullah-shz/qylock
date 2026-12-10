@@ -1,13 +1,17 @@
 [CmdletBinding()] param([Parameter(Mandatory=$true)][string]$PackageDirectory)
 $ErrorActionPreference="Stop"
 $exe=Join-Path $PackageDirectory "Qylock.Windows.exe"
+$host=Join-Path $PackageDirectory "Qylock.ThemeHost.exe"
 $themes=Join-Path $PackageDirectory "Themes"
-if(-not(Test-Path $exe)){throw "Published executable is missing: $exe"}
+if(-not(Test-Path $exe)){throw "Published WPF executable is missing: $exe"}
+if(-not(Test-Path $host)){throw "Published Qt Quick theme host is missing: $host"}
 if(-not(Test-Path $themes)){throw "Theme payload directory is missing: $themes"}
 $metadata=@(Get-ChildItem $themes -Recurse -File -Filter "metadata.desktop")
 $previews=@(Get-ChildItem $themes -Recurse -File | Where-Object {$_.Name -in @("preview.jpg","preview.png")})
-if($metadata.Count -eq 0){throw "No theme metadata files were published"}
+$main=@(Get-ChildItem $themes -Recurse -File -Filter "Main.qml")
+if($metadata.Count -lt 40){throw "Expected all upstream theme entries; found only $($metadata.Count)"}
 if($metadata.Count -ne $previews.Count){throw "Theme metadata/preview count mismatch: $($metadata.Count) metadata, $($previews.Count) previews"}
-$unexpected=@(Get-ChildItem $themes -Recurse -File | Where-Object {$_.Extension -in @(".mp4",".qml")})
-if($unexpected.Count -gt 0){throw "Source/video payload unexpectedly included; expected a lightweight preview package"}
-Write-Host "Package validation passed: $($metadata.Count) theme entries, $($previews.Count) previews, no QML/video payload."
+if($metadata.Count -ne $main.Count){throw "Theme metadata/QML count mismatch: $($metadata.Count) metadata, $($main.Count) Main.qml files"}
+$unexpected=@(Get-ChildItem $themes -Recurse -File | Where-Object {$_.Extension -in @(".mp4",".png",".jpg",".ttf",".otf")})
+if($unexpected.Count -eq 0){throw "Expected original theme media/fonts were not packaged"}
+Write-Host "Package validation passed: $($metadata.Count) themes, $($previews.Count) previews, $($main.Count) QML scenes and original theme media."
