@@ -1,10 +1,12 @@
 import QtQuick
 QtObject {
     readonly property string welcomeText: "Welcome"
+    readonly property string loginFailedText: "Login Failed"
+    readonly property string loginSucceeded: "Welcome back!"
+    readonly property string loginFailed: "Try again"
     readonly property string name: "Name"
     readonly property string password: "Password"
     readonly property string login: "Sign in"
-    readonly property string loginFailed: "Login failed"
     readonly property string reboot: "Restart"
     readonly property string shutdown: "Shut Down"
     readonly property string suspend: "Suspend"
