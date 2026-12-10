@@ -1,4 +1,10 @@
 #include <QApplication>
+#include <QCoreApplication>
+#include <QDirIterator>
+#include <QKeyEvent>
+#include <QMessageBox>
+#include <QQmlComponent>
+#include <QUrl>
 #include <QAbstractListModel>
 #include <QCommandLineParser>
 #include <QDir>
@@ -24,7 +30,7 @@
 class PreviewListModel final : public QAbstractListModel {
     Q_OBJECT
     Q_PROPERTY(QString lastUser READ lastUser CONSTANT)
-    Q_PROPERTY(int lastIndex READ lastIndex CONSTANT)
+    Q_PROPERTY(int lastIndex READ lastIndex CONSTANT)\n    Q_PROPERTY(int count READ count CONSTANT)
 public:
     enum Roles { NameRole = Qt::UserRole + 1, RealNameRole, IconRole, HomeDirRole, FileRole };
     explicit PreviewListModel(bool sessions, QObject *parent=nullptr) : QAbstractListModel(parent), m_sessions(sessions) {}
