@@ -10,7 +10,7 @@ The preview facade also makes reboot, suspend and power-off requests no-ops. It 
 
 ## Build
 
-Requirements: Windows 11, .NET 8 SDK, Visual Studio 2022 C++ tools, CMake, Inno Setup 6, and a Qt 6.8 MSVC kit with Qt Quick, Qt Quick Widgets, Qt Quick Controls 2, Qt Multimedia, and Qt5Compat.GraphicalEffects.
+Requirements: Windows 11, .NET 8 SDK, Visual Studio 2022 C++ tools, CMake, Inno Setup 6, and a Qt 6.8 MSVC kit with Qt Quick, Qt Quick Widgets, Qt Quick Controls 2, Qt Shader Tools, Qt Multimedia, and Qt5Compat.GraphicalEffects.
 
 From a Developer PowerShell at the repository root:
 
