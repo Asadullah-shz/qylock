@@ -4,7 +4,7 @@ on:
     branches: [main, windows11-port]
     paths: ["src/Qylock.Windows/**","themes/**","scripts/build-windows.ps1","scripts/validate-windows-package.ps1","installer/**",".github/workflows/windows-build.yml"]
   pull_request:
-    paths: ["src/Qylock.Windows/**","themes/**","scripts/build-windows.ps1","installer/**",".github/workflows/windows-build.yml"]
+    paths: ["src/Qylock.Windows/**","themes/**","scripts/build-windows.ps1","scripts/validate-windows-package.ps1","installer/**",".github/workflows/windows-build.yml"]
   workflow_dispatch:
 permissions:
   contents: read
