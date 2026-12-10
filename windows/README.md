@@ -1,6 +1,6 @@
 # Qylock for Windows 11
 
-A native .NET 8 WPF companion that discovers the upstream theme folders, reads their metadata, displays original preview images, remembers the selected library theme, opens theme files and Windows Lock Screen Settings, and invokes the native Windows workstation-lock API.
+A native .NET 8 WPF companion that packages the upstream theme metadata and original preview images, then displays the full theme catalogue, remembers the selected library theme, opens the selected theme's bundled preview folder and Windows Lock Screen Settings, and invokes the native Windows workstation-lock API.
 
 ## Security and platform boundary
 
