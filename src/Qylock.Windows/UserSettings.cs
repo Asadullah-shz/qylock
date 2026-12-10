@@ -1,3 +1,4 @@
+using System.IO;
 using System.Text.Json;
 namespace Qylock.Windows;
 public sealed class UserSettings {
