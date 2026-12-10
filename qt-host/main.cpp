@@ -36,7 +36,7 @@ public:
     explicit PreviewListModel(bool sessions, QObject *parent=nullptr) : QAbstractListModel(parent), m_sessions(sessions) {}
     int rowCount(const QModelIndex &parent = QModelIndex()) const override { Q_UNUSED(parent); return 1; }
     Q_INVOKABLE int rowCountForQml() const { return 1; }
-    Q_INVOKABLE QVariantMap get(int row) const {
+    Q_INVOKABLE int index(int row, int column=0) const { Q_UNUSED(column); return row; }\n    Q_INVOKABLE QVariant data(int row, int role) const { const auto v=get(row); if(role==Qt::UserRole+1)return v.value("name"); if(role==Qt::UserRole+2)return v.value("realName"); return {}; }\n    Q_INVOKABLE QVariantMap get(int row) const {
         if (row != 0) return {};
         if (m_sessions) return {{ "name", "Windows" }, { "file", "windows" }};
         const QString user = qEnvironmentVariable("USERNAME", "Windows user");
