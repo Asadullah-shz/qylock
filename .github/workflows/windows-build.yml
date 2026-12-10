@@ -20,6 +20,9 @@ on:
       - "installer/**"
       - ".github/workflows/windows-build.yml"
   workflow_dispatch:
+concurrency:
+  group: windows-build-${{ github.event.pull_request.head.ref || github.ref_name }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
