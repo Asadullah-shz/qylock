@@ -30,6 +30,13 @@ $env:QT_QPA_PLATFORM="offscreen"
 $validationExit=$LASTEXITCODE
 Remove-Item Env:\QT_QPA_PLATFORM -ErrorAction SilentlyContinue
 if($validationExit -ne 0){throw "One or more upstream QML themes failed import/syntax validation"}
+$env:QT_QPA_PLATFORM="offscreen"
+$env:QT_QUICK_BACKEND="software"
+& $hostExe --smoke-all (Join-Path $root "themes")
+$smokeExit=$LASTEXITCODE
+Remove-Item Env:\QT_QPA_PLATFORM -ErrorAction SilentlyContinue
+Remove-Item Env:\QT_QUICK_BACKEND -ErrorAction SilentlyContinue
+if($smokeExit -ne 0){throw "One or more QML themes failed runtime smoke testing"}
 dotnet publish $project -c Release -r $Runtime --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -o $publish
 if($LASTEXITCODE -ne 0){throw "dotnet publish failed"}
 Copy-Item (Join-Path $qtOut "*") $publish -Recurse -Force
