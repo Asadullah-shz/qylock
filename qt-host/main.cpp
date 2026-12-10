@@ -36,7 +36,7 @@ public:
     explicit PreviewListModel(bool sessions, QObject *parent = nullptr)
         : QAbstractListModel(parent), m_sessions(sessions) {}
 
-    int rowCount(const QModelIndex &parent = QModelIndex()) const override {
+    int rowCount(const QModelIndex &parent) const override {
         Q_UNUSED(parent);
         return 1;
     }
@@ -239,7 +239,7 @@ int main(int argc, char **argv) {
     QQuickStyle::setStyle("Basic");
     QCommandLineParser parser;
     parser.addHelpOption();
-    QCommandLineOption validate({"validate-all"}, "Compile all theme QML files.", "themes-directory");
+    QCommandLineOption validate(QStringLiteral("validate-all"), "Compile all theme QML files.", "themes-directory");
     parser.addOption(validate);
     parser.addPositionalArgument("theme-directory", "Directory containing the selected theme's Main.qml.");
     parser.process(app);
