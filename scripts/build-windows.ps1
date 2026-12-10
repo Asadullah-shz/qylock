@@ -21,7 +21,9 @@ Copy-Item $hostBuildExe $qtOut
 Copy-Item (Join-Path $qtBuild "bin/qml") $qtOut -Recurse -Force
 $windeploy=Get-Command windeployqt.exe -ErrorAction SilentlyContinue
 if(-not $windeploy){throw "windeployqt.exe was not found; install the Qt MSVC kit"}
-& $windeploy.Source --release --qmldir (Join-Path $root "themes") --dir $qtOut $hostExe\nif($LASTEXITCODE -ne 0){throw "Qt theme module deployment failed"}\n& $windeploy.Source --release --qmldir (Join-Path $root "qt-host/qml") --dir $qtOut $hostExe
+& $windeploy.Source --release --qmldir (Join-Path $root "themes") --dir $qtOut $hostExe
+if($LASTEXITCODE -ne 0){throw "Qt theme module deployment failed"}
+& $windeploy.Source --release --qmldir (Join-Path $root "qt-host/qml") --dir $qtOut $hostExe
 if($LASTEXITCODE -ne 0){throw "Qt runtime deployment failed"}
 $env:QT_QPA_PLATFORM="offscreen"
 & $hostExe --validate-all (Join-Path $root "themes")
