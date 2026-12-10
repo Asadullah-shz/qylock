@@ -6,6 +6,7 @@ $publish=Join-Path $root "artifacts/publish/$Runtime"
 $zip=Join-Path $root "artifacts/Qylock-Windows-$Runtime-portable.zip"
 dotnet publish $project -c Release -r $Runtime --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -o $publish
 if($LASTEXITCODE -ne 0){throw "dotnet publish failed"}
+& (Join-Path $PSScriptRoot "validate-windows-package.ps1") -PackageDirectory $publish
 New-Item -ItemType Directory -Force (Split-Path -Parent $zip)|Out-Null
 if(Test-Path $zip){Remove-Item $zip -Force}
 Compress-Archive -Path (Join-Path $publish "*") -DestinationPath $zip -CompressionLevel Optimal
