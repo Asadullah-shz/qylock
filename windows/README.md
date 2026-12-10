@@ -1,21 +1,25 @@
 # Qylock for Windows 11
 
-A native .NET 8 WPF companion that packages the upstream theme metadata and original preview images, then displays the full theme catalogue, remembers the selected library theme, opens the selected theme's bundled preview folder and Windows Lock Screen Settings, and invokes the native Windows workstation-lock API.
+The Windows edition is a native Windows companion with a searchable theme library and a **live Qt Quick preview host**. The host loads each theme's upstream `Main.qml`, theme configuration, local images, fonts, and supported video assets. Original QML animation and layout code is used directly rather than redrawn in WPF.
 
-## Security and platform boundary
+## Security boundary
 
-This app does not replace the Windows sign-in UI, install a credential provider, intercept credentials, or store passwords/PINs. Windows remains responsible for the secure desktop and authentication through Windows Hello, PIN, password, or configured security keys. A normal desktop app cannot supportably replace the full Windows sign-in desktop with arbitrary QML.
+The live renderer is a read-only desktop preview, not the protected Windows sign-in desktop. It displays a persistent preview-only banner and disables the QML root item so the theme cannot receive keyboard or pointer input. Its SDDM compatibility facade ignores login requests and provides no PAM, credential storage, or authentication service. Windows remains responsible for sign-in through Windows Hello, PIN, password, or configured security keys. The separate **Lock Windows** action calls the native workstation lock API.
 
-Theme selection currently means selecting and previewing a Qylock library entry. It does not deploy a system lock-screen theme. The Settings shortcut opens Personalization > Lock screen for supported user-managed settings.
+The preview facade also makes reboot, suspend and power-off requests no-ops. It never executes Linux shell commands, SDDM, Quickshell, or PAM.
 
 ## Build
 
-Requirements: Windows 10/11 x64 and .NET 8 SDK. From the repository root run:
+Requirements: Windows 11, .NET 8 SDK, Visual Studio 2022 C++ tools, CMake, Inno Setup 6, and a Qt 6.8 MSVC kit with Qt Quick, Qt Quick Widgets, Qt Quick Controls 2, Qt Multimedia, and Qt5Compat.GraphicalEffects.
 
-    ./scripts/build-windows.ps1 -SkipInstaller
+From a Developer PowerShell at the repository root:
 
-The script creates a self-contained publish directory and portable ZIP under artifacts/. Install Inno Setup 6 and run the script without -SkipInstaller to also build the per-user installer.
+```powershell
+./scripts/build-windows.ps1
+```
+
+The build compiles the Qt host, deploys its Qt/QML runtime, compiles the WPF companion, validates the QML source/imports for all themes, and creates portable ZIP and per-user installer packages. The complete theme tree is included, including source QML, images, fonts and videos; expect a large download.
 
 ## Compatibility
 
-All original Linux QML, SDDM, Quickshell and NixOS files remain unchanged. Windows currently renders the upstream preview artwork, not the live QML scene. QML animations, video backgrounds, interactive widgets and per-theme effects are not yet ported to WPF.
+The host supplies Windows-safe user/session models and an SDDM compatibility facade. QML that relies on unsupported Linux-only APIs, custom Quickshell imports, or unavailable optional fonts may require per-theme changes. CI QML validation reports compile/import failures, but a successful compile is not a substitute for visual runtime testing of every theme on Windows.
