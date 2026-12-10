@@ -1,0 +1,18 @@
+import QtQuick
+QtObject {
+    readonly property string welcomeText: "Welcome"
+    readonly property string name: "Name"
+    readonly property string password: "Password"
+    readonly property string login: "Sign in"
+    readonly property string loginFailed: "Login failed"
+    readonly property string reboot: "Restart"
+    readonly property string shutdown: "Shut Down"
+    readonly property string suspend: "Suspend"
+    readonly property string selectSession: "Select session"
+    readonly property string session: "Session"
+    readonly property string username: "Username"
+    readonly property string passwordLabel: "Password"
+    readonly property string capslockWarning: "Caps Lock is on"
+    readonly property string enter: "Enter"
+    readonly property string unlock: "Unlock"
+}
