@@ -225,7 +225,10 @@ public:
         });
     }
     bool waitForReady(int timeoutMs = 2500) {
-        if (m_view->status() == QQuickWidget::Ready) return true;
+        if (m_view->status() == QQuickWidget::Ready) {
+            QCoreApplication::processEvents(QEventLoop::AllEvents, 150);
+            return true;
+        }
         if (m_view->status() == QQuickWidget::Error) return false;
         QEventLoop loop;
         QTimer timeout;
@@ -238,6 +241,7 @@ public:
                 });
         timeout.start(timeoutMs);
         loop.exec();
+        QCoreApplication::processEvents(QEventLoop::AllEvents, 150);
         return m_view->status() == QQuickWidget::Ready;
     }
     QString loadError() const { return m_loadError; }
