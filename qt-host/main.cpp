@@ -6,6 +6,7 @@
 #include <QDirIterator>
 #include <QFile>
 #include <QFileInfo>
+#include <QEventLoop>
 #include <QFrame>
 #include <QHBoxLayout>
 #include <QKeyEvent>
@@ -163,7 +164,7 @@ static int validateThemes(QQmlEngine &engine, const QString &themesRoot) {
 class PreviewWindow final : public QWidget {
     Q_OBJECT
 public:
-    explicit PreviewWindow(const QString &themeDir) {
+    explicit PreviewWindow(const QString &themeDir, bool smokeMode = false) : m_smokeMode(smokeMode) {
         setWindowTitle("Qylock - Live theme preview");
         setWindowFlags(Qt::Window | Qt::FramelessWindowHint);
         setStyleSheet("QWidget{background:#10131b;color:#f4f6fc;} QLabel{color:#f4f6fc;} "
@@ -204,7 +205,9 @@ public:
             } else if (status == QQuickWidget::Error) {
                 QStringList errors;
                 for (const auto &error : m_view->errors()) errors << error.toString();
-                QMessageBox::critical(this, "Theme could not load", errors.join("\n"));
+                m_loadError = errors.join("\n");
+                if (!m_smokeMode)
+                    QMessageBox::critical(this, "Theme could not load", m_loadError);
             }
         });
         m_view->setSource(QUrl::fromLocalFile(themeDir + "/Main.qml"));
@@ -221,6 +224,23 @@ public:
             m_view->setFocusPolicy(Qt::NoFocus);
         });
     }
+    bool waitForReady(int timeoutMs = 2500) {
+        if (m_view->status() == QQuickWidget::Ready) return true;
+        if (m_view->status() == QQuickWidget::Error) return false;
+        QEventLoop loop;
+        QTimer timeout;
+        timeout.setSingleShot(true);
+        connect(&timeout, &QTimer::timeout, &loop, &QEventLoop::quit);
+        connect(m_view, &QQuickWidget::statusChanged, &loop,
+                [&loop](QQuickWidget::Status status) {
+                    if (status == QQuickWidget::Ready || status == QQuickWidget::Error)
+                        loop.quit();
+                });
+        timeout.start(timeoutMs);
+        loop.exec();
+        return m_view->status() == QQuickWidget::Ready;
+    }
+    QString loadError() const { return m_loadError; }
 protected:
     void keyPressEvent(QKeyEvent *event) override {
         if (event->key() == Qt::Key_Escape) {
@@ -231,7 +251,33 @@ protected:
     }
 private:
     QQuickWidget *m_view{};
+    bool m_smokeMode{false};
+    QString m_loadError;
 };
+
+static int smokeAllThemes(const QString &themesRoot) {
+    QDirIterator iterator(themesRoot, {"Main.qml"}, QDir::Files, QDirIterator::Subdirectories);
+    int passed = 0;
+    int failed = 0;
+    QTextStream out(stdout);
+    QTextStream err(stderr);
+    while (iterator.hasNext()) {
+        const QString mainFile = iterator.next();
+        const QString themeDir = QFileInfo(mainFile).absolutePath();
+        PreviewWindow preview(themeDir, true);
+        if (preview.waitForReady()) {
+            ++passed;
+            out << "[QML RUNTIME OK] " << themeDir << "\n";
+        } else {
+            ++failed;
+            err << "[QML RUNTIME ERROR] " << themeDir << "\n" << preview.loadError() << "\n";
+        }
+        preview.close();
+        QCoreApplication::processEvents();
+    }
+    out << "QML runtime smoke test: " << passed << " passed, " << failed << " failed.\n";
+    return failed == 0 && passed > 0 ? 0 : 3;
+}
 
 int main(int argc, char **argv) {
     QApplication app(argc, argv);
@@ -240,7 +286,9 @@ int main(int argc, char **argv) {
     QCommandLineParser parser;
     parser.addHelpOption();
     QCommandLineOption validate(QStringLiteral("validate-all"), "Compile all theme QML files.", "themes-directory");
+    QCommandLineOption smoke(QStringLiteral("smoke-all"), "Instantiate all theme QML scenes in read-only mode.", "themes-directory");
     parser.addOption(validate);
+    parser.addOption(smoke);
     parser.addPositionalArgument("theme-directory", "Directory containing the selected theme's Main.qml.");
     parser.process(app);
 
@@ -248,6 +296,8 @@ int main(int argc, char **argv) {
     engine.addImportPath(QCoreApplication::applicationDirPath() + "/qml");
     if (parser.isSet(validate))
         return validateThemes(engine, parser.value(validate));
+    if (parser.isSet(smoke))
+        return smokeAllThemes(parser.value(smoke));
 
     const auto args = parser.positionalArguments();
     if (args.isEmpty() || !QFileInfo::exists(args.first() + "/Main.qml")) {
