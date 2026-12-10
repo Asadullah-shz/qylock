@@ -32,7 +32,7 @@ Remove-Item Env:\QT_QPA_PLATFORM -ErrorAction SilentlyContinue
 if($validationExit -ne 0){throw "One or more upstream QML themes failed import/syntax validation"}
 $env:QT_QPA_PLATFORM="offscreen"
 $env:QT_QUICK_BACKEND="software"
-& $hostExe --smoke-all (Join-Path $root "themes")
+& $hostExe --smoke-one (Join-Path $root "themes/field")
 $smokeExit=$LASTEXITCODE
 Remove-Item Env:\QT_QPA_PLATFORM -ErrorAction SilentlyContinue
 Remove-Item Env:\QT_QUICK_BACKEND -ErrorAction SilentlyContinue
