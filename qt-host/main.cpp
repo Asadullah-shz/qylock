@@ -19,7 +19,7 @@
 #include <QQmlContext>
 #include <QQmlEngine>
 #include <QQuickStyle>
-#include <QPushButton>
+#include <QPushButton>\n#include <QShortcut>\n#include <QKeySequence>
 #include <QScreen>
 #include <QTimer>
 #include <QVBoxLayout>
@@ -157,7 +157,7 @@ public:
         exposePreviewContext(m_view->rootContext(),users,sessions,keyboard,sddm,readThemeConfig(themeDir+"/theme.conf"));
         m_view->setSource(QUrl::fromLocalFile(themeDir+"/Main.qml"));
         layout->addWidget(m_view,1);
-        connect(close,&QPushButton::clicked,this,&QWidget::close);
+        connect(close,&QPushButton::clicked,this,&QWidget::close);\n        auto *escape=new QShortcut(QKeySequence(Qt::Key_Escape),this);\n        connect(escape,&QShortcut::activated,this,&QWidget::close);
         connect(m_view,&QQuickWidget::statusChanged,this,[this](QQuickWidget::Status status){
             if(status==QQuickWidget::Ready) {
                 if(auto *root=m_view->rootObject()) { root->setEnabled(false); root->setFocus(false); }
