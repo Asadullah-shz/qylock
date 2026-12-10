@@ -1,10 +1,10 @@
 [CmdletBinding()] param([Parameter(Mandatory=$true)][string]$PackageDirectory)
 $ErrorActionPreference="Stop"
 $exe=Join-Path $PackageDirectory "Qylock.Windows.exe"
-$host=Join-Path $PackageDirectory "Qylock.ThemeHost.exe"
+$qtHostExe=Join-Path $PackageDirectory "Qylock.ThemeHost.exe"
 $themes=Join-Path $PackageDirectory "Themes"
 if(-not(Test-Path $exe)){throw "Published WPF executable is missing: $exe"}
-if(-not(Test-Path $host)){throw "Published Qt Quick theme host is missing: $host"}
+if(-not(Test-Path $qtHostExe)){throw "Published Qt Quick theme host is missing: $qtHostExe"}
 if(-not(Test-Path $themes)){throw "Theme payload directory is missing: $themes"}
 $metadata=@(Get-ChildItem $themes -Recurse -File -Filter "metadata.desktop")
 $previews=@(Get-ChildItem $themes -Recurse -File | Where-Object {$_.Name -in @("preview.jpg","preview.png")})
