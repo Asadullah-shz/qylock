@@ -566,14 +566,19 @@ Huge thanks to all the amazing artists for these wallpapers and fonts! Here's wh
 
 ## Windows 11 companion
 
-A native Windows companion is now available in the `windows11-port` development branch. It provides a searchable gallery of the original Qylock theme previews, remembers the selected theme, opens theme source folders and Windows Lock Screen Settings, and can invoke the native Windows lock operation.
+The `windows11-port` branch adds a native Windows 11 app with a WPF theme library and a Qt 6.8 live-preview host. It loads the original QML theme scenes and their bundled assets, rather than redrawing their visual designs. See [Windows build and compatibility notes](windows/README.md).
 
-**Security note:** Windows remains responsible for the secure sign-in desktop and authentication. This companion does not replace Windows Hello/PIN/password sign-in or install a credential provider. Theme selection currently previews the original designs; it does not replace the system sign-in UI or deploy custom system lock-screen themes.
+- Browse all 44 upstream theme entries and inspect their original preview images.
+- Launch the original `Main.qml` in a read-only full-screen Qt Quick preview, with source animations and supported local video/image/font assets.
+- Lock Windows using the native workstation lock API or open Windows Lock Screen Settings.
+- Build a self-contained portable ZIP and per-user installer.
 
-See [Windows 11 setup and build instructions](windows/README.md). On Windows 10/11 with the .NET 8 SDK, run:
+**Security/platform boundary:** the live QML host is a desktop preview, not a replacement for the protected Windows sign-in desktop. Its input is disabled, the compatibility SDDM facade does not authenticate or retain credentials, and power/session commands are no-ops. Windows Hello, PIN, password and configured security keys remain controlled by Windows. Live preview compatibility is subject to the Qt modules each theme uses; physical Windows 11 visual testing remains outstanding.
+
+To build on Windows 11 with .NET 8, Visual Studio 2022 C++ tools, CMake, Inno Setup 6 and the Qt 6.8 MSVC kit:
 
 ```powershell
-./scripts/build-windows.ps1 -SkipInstaller
+./scripts/build-windows.ps1
 ```
 
-The script creates a self-contained portable ZIP. Install Inno Setup 6 and omit `-SkipInstaller` to also build the per-user installer. The Windows edition currently displays upstream preview images; live QML animation/effect parity remains future work. Linux SDDM, Quickshell and NixOS support are unchanged.
+The Windows implementation is developed in the `windows11-port` branch; the Linux SDDM, Quickshell and NixOS implementations remain intact.
