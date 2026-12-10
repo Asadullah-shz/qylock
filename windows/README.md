@@ -20,6 +20,17 @@ From a Developer PowerShell at the repository root:
 
 The build compiles the Qt host, deploys its Qt/QML runtime, compiles the WPF companion, validates the QML source/imports for all themes, and creates portable ZIP and per-user installer packages. The complete theme tree is included, including source QML, images, fonts and videos; expect a large download.
 
+## Download a repository-hosted installer
+
+The installer is a large binary and is intentionally published as a GitHub Release asset rather than committed into Git history (GitHub blocks regular repository files over 100 MB, and Git LFS has separate storage/bandwidth limits).
+
+To publish a Windows installer and portable ZIP from this branch:
+1. Push a version tag matching `qylock-windows-v*` (for example, `qylock-windows-v0.2.0`).
+2. The **Windows installer release** workflow builds the packages on a Windows runner.
+3. The workflow attaches `Qylock-Windows-Setup.exe` and `Qylock-Windows-win-x64-portable.zip` to that tag's GitHub Release.
+
+The release asset will be downloadable from the repository's **Releases** page. This tag-triggered workflow has been added on `windows11-port`; it does not publish a release until a matching tag is pushed.
+
 ## Compatibility
 
 The host supplies Windows-safe user/session models and an SDDM compatibility facade. QML that relies on unsupported Linux-only APIs, custom Quickshell imports, or unavailable optional fonts may require per-theme changes. CI QML validation reports compile/import failures, but a successful compile is not a substitute for visual runtime testing of every theme on Windows.
