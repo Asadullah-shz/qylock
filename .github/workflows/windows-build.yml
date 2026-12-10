@@ -16,10 +16,13 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 8.0.x
-      - name: Publish self-contained app
+      - name: Install Inno Setup
         shell: pwsh
-        run: ./scripts/build-windows.ps1 -SkipInstaller
+        run: choco install innosetup --no-progress -y
+      - name: Build portable and installer packages
+        shell: pwsh
+        run: ./scripts/build-windows.ps1
       - uses: actions/upload-artifact@v4
         with:
           name: Qylock-Windows-portable
-          path: artifacts/Qylock-Windows-win-x64-portable.zip
+          path: artifacts/Qylock-Windows-*
