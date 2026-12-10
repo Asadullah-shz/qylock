@@ -1,3 +1,4 @@
+using System.IO;
 using System.Text;
 namespace Qylock.Windows;
 public static class ThemeCatalog {
