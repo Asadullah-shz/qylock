@@ -560,3 +560,20 @@ Huge thanks to all the amazing artists for these wallpapers and fonts! Here's wh
     <img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Support me on Ko-fi">
   </a>
 </div>
+
+
+---
+
+## Windows 11 companion
+
+A native Windows companion is now available in the `windows11-port` development branch. It provides a searchable gallery of the original Qylock theme previews, remembers the selected theme, opens theme source folders and Windows Lock Screen Settings, and can invoke the native Windows lock operation.
+
+**Security note:** Windows remains responsible for the secure sign-in desktop and authentication. This companion does not replace Windows Hello/PIN/password sign-in or install a credential provider. Theme selection currently previews the original designs; it does not replace the system sign-in UI or deploy custom system lock-screen themes.
+
+See [Windows 11 setup and build instructions](windows/README.md). On Windows 10/11 with the .NET 8 SDK, run:
+
+```powershell
+./scripts/build-windows.ps1 -SkipInstaller
+```
+
+The script creates a self-contained portable ZIP. Install Inno Setup 6 and omit `-SkipInstaller` to also build the per-user installer. The Windows edition currently displays upstream preview images; live QML animation/effect parity remains future work. Linux SDDM, Quickshell and NixOS support are unchanged.
