@@ -1,36 +1,70 @@
 # Qylock for Windows 11
 
-The Windows edition is a native Windows companion with a searchable theme library and a **live Qt Quick preview host**. The host loads each theme's upstream `Main.qml`, theme configuration, local images, fonts, and supported video assets. Original QML animation and layout code is used directly rather than redrawn in WPF.
+Qylock for Windows is a native Windows companion for browsing and previewing the original Qylock lock-screen themes. It includes a searchable theme library, saved theme selection, preview images, theme-folder access, and a live Qt Quick renderer that loads a theme's upstream `Main.qml`, configuration, local images, fonts, and supported media.
 
-## Security boundary
+> **Important:** The current Windows port does not replace or skin the protected Windows lock screen. Pressing **Win + L** displays the normal Windows lock screen. The Qylock theme is currently shown in the companion app's preview window only.
 
-The live renderer is a read-only desktop preview, not the protected Windows sign-in desktop. It displays a persistent preview-only banner and disables the QML root item so the theme cannot receive keyboard or pointer input. Its SDDM compatibility facade ignores login requests and provides no PAM, credential storage, or authentication service. Windows remains responsible for sign-in through Windows Hello, PIN, password, or configured security keys. The separate **Lock Windows** action calls the native workstation lock API.
+## Security and Windows sign-in
 
-The preview facade also makes reboot, suspend and power-off requests no-ops. It never executes Linux shell commands, SDDM, Quickshell, or PAM.
+Windows remains responsible for the real lock screen and authentication through Windows Hello, PIN, password, or configured security keys.
 
-## Build
+- **Lock Windows** invokes the native Windows workstation lock API.
+- The live QML renderer is a read-only preview, not the protected Windows sign-in desktop.
+- Qylock's SDDM compatibility facade ignores login requests. It does not authenticate, store, or forward credentials and provides no PAM service.
+- Reboot, suspend, and power-off calls from a theme are no-ops.
+- The Windows port does not execute Linux shell commands, SDDM, Quickshell, or PAM.
 
-Requirements: Windows 11, .NET 8 SDK, Visual Studio 2022 C++ tools, CMake, Inno Setup 6, and a Qt 6.8 MSVC kit with Qt Quick, Qt Quick Widgets, Qt Quick Controls 2, Qt Shader Tools, Qt Multimedia, and Qt5Compat.GraphicalEffects.
+A separate idle-screen/screensaver experience is a possible safe way to display selected themes while Windows is idle, but it is distinct from replacing the native lock screen and must return control to Windows for secure sign-in. Do not assume this feature is included in the current build unless it is explicitly listed in the release notes.
 
-From a Developer PowerShell at the repository root:
+## Use the app
+
+1. Install or extract the Windows package.
+2. Launch `Qylock.Windows.exe`.
+3. Browse or search the theme library and select a design. The selection is saved in your user settings.
+4. Use **Live QML preview** to open the selected theme in the Qt renderer.
+5. Use **Windows lock-screen settings** to open Windows personalization settings, or **Lock Windows** to lock the workstation normally.
+
+## Build from source
+
+### Requirements
+
+- Windows 11
+- .NET 8 SDK
+- Visual Studio 2022 C++ build tools
+- CMake
+- Inno Setup 6 (optional, for the installer)
+- Qt 6.8 MSVC kit with Qt Quick, Qt Quick Widgets, Qt Quick Controls 2, Qt Shader Tools, Qt Multimedia, and Qt5Compat.GraphicalEffects
+
+From Developer PowerShell at the repository root:
 
 ```powershell
 ./scripts/build-windows.ps1
 ```
 
-The build compiles the Qt host, deploys its Qt/QML runtime, compiles the WPF companion, validates the QML source/imports for all themes, and creates portable ZIP and per-user installer packages. The complete theme tree is included, including source QML, images, fonts and videos; expect a large download.
+The build compiles the Qt host, deploys its Qt/QML runtime, publishes the WPF companion, and validates the QML source/imports for all included themes. It produces a portable ZIP and, when Inno Setup is installed, a per-user installer. The complete theme tree is bundled, including QML, images, fonts, and videos; package size can be substantial.
+
+For a portable package without the installer:
+
+```powershell
+./scripts/build-windows.ps1 -SkipInstaller
+```
+
+## Package validation
+
+The Windows package validation script checks that the WPF app, Qt renderer, theme metadata, previews, QML scenes, and original theme media are present:
+
+```powershell
+./scripts/validate-windows-package.ps1 -PackageDirectory ./artifacts/publish/win-x64
+```
+
+QML compile/import validation is useful for catching build issues, but it is not a substitute for visually testing each theme on Windows.
 
 ## Download a repository-hosted installer
 
-The installer is a large binary and is intentionally published as a GitHub Release asset rather than committed into Git history (GitHub blocks regular repository files over 100 MB, and Git LFS has separate storage/bandwidth limits).
+Large installers and portable ZIPs are published as GitHub Release assets rather than committed to Git history. Browse the [Qylock Releases page](https://github.com/Asadullah-shz/qylock/releases) for packages that have actually been published.
 
-To publish a Windows installer and portable ZIP from this branch:
-1. Push a version tag matching `qylock-windows-v*` (for example, `qylock-windows-v0.2.0`).
-2. The **Windows installer release** workflow builds the packages on a Windows runner.
-3. The workflow attaches `Qylock-Windows-Setup.exe` and `Qylock-Windows-win-x64-portable.zip` to that tag's GitHub Release.
+The Windows build workflow can create downloadable CI artifacts from pushes to the Windows development branch. A successful CI build artifact is not the same as a published GitHub Release; check the workflow and release pages for the current status.
 
-The release asset will be downloadable from the repository's **Releases** page. This tag-triggered workflow has been added on `windows11-port`; it does not publish a release until a matching tag is pushed.
+## Compatibility notes
 
-## Compatibility
-
-The host supplies Windows-safe user/session models and an SDDM compatibility facade. QML that relies on unsupported Linux-only APIs, custom Quickshell imports, or unavailable optional fonts may require per-theme changes. CI QML validation reports compile/import failures, but a successful compile is not a substitute for visual runtime testing of every theme on Windows.
+The host supplies Windows-safe user/session models and an SDDM compatibility facade. Themes that depend on Linux-only APIs, custom Quickshell imports, or unavailable optional fonts may need individual adjustments. A theme compiling successfully does not guarantee that every animation, media feature, or layout will render identically on Windows.
