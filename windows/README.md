@@ -68,3 +68,8 @@ The Windows build workflow can create downloadable CI artifacts from pushes to t
 ## Compatibility notes
 
 The host supplies Windows-safe user/session models and an SDDM compatibility facade. Themes that depend on Linux-only APIs, custom Quickshell imports, or unavailable optional fonts may need individual adjustments. A theme compiling successfully does not guarantee that every animation, media feature, or layout will render identically on Windows.
+
+
+## Runtime acceptance
+
+Before describing the Windows port as runtime-tested, complete the hands-on [Windows 11 runtime acceptance checklist](./WINDOWS-11-RUNTIME-ACCEPTANCE.md). CI currently proves compilation, package structure, and QML import validation; it does not verify visual fidelity for every theme or behavior on a live Windows 11 desktop.
