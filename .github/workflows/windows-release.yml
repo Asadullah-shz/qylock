@@ -37,3 +37,4 @@ jobs:
           files: |
             artifacts/Qylock-Windows-Setup.exe
             artifacts/Qylock-Windows-win-x64-portable.zip
+            artifacts/SHA256SUMS.txt
