@@ -39,3 +39,15 @@ if(Test-Path $zip){Remove-Item $zip -Force}
 Compress-Archive -Path (Join-Path $publish "*") -DestinationPath $zip -CompressionLevel Optimal
 if(-not $SkipInstaller){$iscc=Get-Command ISCC.exe -ErrorAction SilentlyContinue;if($iscc){& $iscc.Source "/DAppVersion=0.2.0" "/DPublishDir=$publish" (Join-Path $root "installer/qylock-windows.iss");if($LASTEXITCODE -ne 0){throw "Inno Setup failed"}}else{Write-Warning "Inno Setup 6 not found; portable ZIP was built."}}
 Write-Host "Portable package: $zip"
+
+# Emit a SHA-256 manifest for distribution integrity checks.
+$manifest=Join-Path $root "artifacts/SHA256SUMS.txt"
+$files=@($zip)
+$installer=Join-Path $root "artifacts/Qylock-Windows-Setup.exe"
+if(Test-Path $installer){$files+= $installer}
+$lines=foreach($file in $files){
+    $hash=(Get-FileHash -Algorithm SHA256 $file).Hash.ToLowerInvariant()
+    "$hash  $(Split-Path $file -Leaf)"
+}
+$lines | Set-Content -Path $manifest -Encoding ascii
+Write-Host "SHA-256 manifest: $manifest"
