@@ -73,3 +73,11 @@ The host supplies Windows-safe user/session models and an SDDM compatibility fac
 ## Runtime acceptance
 
 Before describing the Windows port as runtime-tested, complete the hands-on [Windows 11 runtime acceptance checklist](./WINDOWS-11-RUNTIME-ACCEPTANCE.md). CI currently proves compilation, package structure, and QML import validation; it does not verify visual fidelity for every theme or behavior on a live Windows 11 desktop.
+
+
+## Theme catalog filesystem boundary — 2026-12-19
+
+- Hardened Windows theme discovery to skip reparse-point directories during recursive enumeration, reject a reparse-point theme root/metadata/preview, and verify each theme directory remains beneath the configured theme root.
+- This prevents a packaged theme junction or symlink from redirecting catalog discovery or preview loading outside the bundled theme directory. It does not grant theme QML additional privileges; the renderer remains a preview host and still requires Windows runtime acceptance.
+- Change pushed to the existing `windows11-port` branch. Windows build CI must confirm compilation/package validation; no live Windows desktop execution was available in this run.
+- Exact next task: verify Windows build and installer workflows, then run the hands-on acceptance checklist on Windows 11.
