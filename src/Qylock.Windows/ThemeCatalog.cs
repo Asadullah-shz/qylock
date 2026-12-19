@@ -4,17 +4,28 @@ namespace Qylock.Windows;
 public static class ThemeCatalog {
  public static IReadOnlyList<ThemeItem> Load(string root) {
   if(!Directory.Exists(root)) return [];
-  return Directory.EnumerateFiles(root,"metadata.desktop",SearchOption.AllDirectories)
-   .Select(path=>Create(root,Path.GetDirectoryName(path)!,path))
+  var rootPath=Path.GetFullPath(root);
+  if((File.GetAttributes(rootPath)&FileAttributes.ReparsePoint)!=0) return [];
+  var options=new EnumerationOptions {
+   RecurseSubdirectories=true,
+   AttributesToSkip=FileAttributes.ReparsePoint,
+   IgnoreInaccessible=true,
+   ReturnSpecialDirectories=false
+  };
+  return Directory.EnumerateFiles(rootPath,"metadata.desktop",options)
+   .Select(path=>Create(rootPath,Path.GetDirectoryName(path)!,path))
    .Where(x=>x is not null).Cast<ThemeItem>()
    .OrderBy(x=>x.Name,StringComparer.CurrentCultureIgnoreCase).ToArray();
  }
  static ThemeItem? Create(string root,string dir,string metadata) {
-  var id=Path.GetRelativePath(root,dir).Replace(Path.DirectorySeparatorChar,'/');
+  var relative=Path.GetRelativePath(root,Path.GetFullPath(dir));
+  if(Path.IsPathRooted(relative)||relative==".."||relative.StartsWith(".."+Path.DirectorySeparatorChar,StringComparison.Ordinal)) return null;
+  if((File.GetAttributes(metadata)&FileAttributes.ReparsePoint)!=0) return null;
+  var id=relative.Replace(Path.DirectorySeparatorChar,'/');
   var data=Parse(metadata);
   var preview=new[]{"preview.jpg","preview.png","screenshot.png","background.png"}
    .Select(x=>Path.Combine(dir,x)).FirstOrDefault(File.Exists);
-  if(preview is null)return null;
+  if(preview is null||(File.GetAttributes(preview)&FileAttributes.ReparsePoint)!=0)return null;
   var fallback=Path.GetFileName(dir);
   return new ThemeItem { Id=id, Name=data.GetValueOrDefault("Name",Humanize(fallback)),
    Description=data.GetValueOrDefault("Description","Original Qylock theme preview."),
