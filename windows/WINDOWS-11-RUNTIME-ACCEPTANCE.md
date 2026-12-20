@@ -47,3 +47,8 @@ This checklist supplements the Windows CI and package-content validation. CI com
 ## Evidence required before calling runtime acceptance complete
 
 Attach screenshots of the app, at least three distinct live themes, installer/uninstaller result, and Win+L behavior. Record any failing theme IDs and logs. Mark each check pass/fail/not tested; do not treat CI success as proof of visual correctness.
+
+
+## Package validation hardening — 2026-12-20
+
+The Windows package validation script now rejects any reparse-point entry in the bundled Themes tree and checks each discovered metadata directory stays beneath the package theme root and contains both Main.qml and a supported preview. This is an automated packaging/filesystem-boundary check; it does not replace the manual live Qt rendering, install/uninstall, DPI, or Win+L acceptance checks below. The push-triggered Windows build and installer workflows are the verification gate for the script change.
